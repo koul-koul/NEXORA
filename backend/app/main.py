@@ -9,7 +9,7 @@ settings = get_settings()
 app = FastAPI(
     title="NEXORA Backend API",
     description="AI-based cybersecurity defense system backend (Member 3).",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 allowed_origins = [
@@ -37,7 +37,7 @@ app.include_router(incidents.router, prefix=API_V1_PREFIX)
 def root() -> dict[str, str]:
     return {
         "name": "NEXORA Backend API",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "docs": "/docs",
         "health": f"{API_V1_PREFIX}/health",
     }
