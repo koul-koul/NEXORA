@@ -218,7 +218,7 @@
           <input id="authEmail" type="email" placeholder="admin@nexora.local" />
         </div>
         <label for="authPass">Password</label>
-        <input id="authPass" type="password" required placeholder="Minimum 8 characters for register" />
+        <input id="authPass" type="password" required placeholder="At least 8 characters when registering" />
         <div style="margin-top:18px;">
           <button id="authSubmit" type="submit" style="width:100%;padding:11px;">Login</button>
         </div>
@@ -375,13 +375,35 @@
       el.className = "msg " + (cls || "");
     }
 
+    function formatApiError(data, status) {
+      if (!data || data.detail === undefined || data.detail === null) {
+        return `Request failed (${status})`;
+      }
+      if (typeof data.detail === "string") {
+        return data.detail;
+      }
+      if (Array.isArray(data.detail)) {
+        return data.detail
+          .map(item => {
+            if (typeof item === "string") return item;
+            const field = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : "";
+            const label = field && field !== "body"
+              ? field.charAt(0).toUpperCase() + field.slice(1) + ": "
+              : "";
+            return label + (item.msg || "Invalid value");
+          })
+          .join(" • ");
+      }
+      return data.detail.message || JSON.stringify(data.detail);
+    }
+
     async function apiFetch(path, opts = {}) {
       const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
       if (token) headers["Authorization"] = "Bearer " + token;
       const res = await fetch(API + path, Object.assign({}, opts, { headers }));
       let data = null;
       try { data = await res.json(); } catch (_) {}
-      if (!res.ok) throw new Error((data && data.detail) || `Request failed (${res.status})`);
+      if (!res.ok) throw new Error(formatApiError(data, res.status));
       return data;
     }
 
@@ -392,6 +414,14 @@
       const email = document.getElementById("authEmail").value.trim();
       try {
         if (authMode === "register") {
+          if (username.length < 3) {
+            setMsg("authMsg", "Username must be at least 3 characters.", "err");
+            return;
+          }
+          if (password.length < 8) {
+            setMsg("authMsg", "Password must be at least 8 characters.", "err");
+            return;
+          }
           await apiFetch("/auth/register", {
             method: "POST",
             body: JSON.stringify({ username, email, password, role: "admin" }),
