@@ -1,110 +1,31 @@
-"""Backend orchestration service coordinating log normalization, detection, and incidents.
-
-Uses lightweight baseline rules so Member 3's API works end-to-end immediately.
-Once Member 1 (`detection/`) and Member 2 (`analytics/`) implement their modules,
-swap or delegate inside `analyze_event()` without changing any API routes.
-"""
+"""Backend orchestration service coordinating Detection (M1), Analytics (M2), and DB (M3)."""
 
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass, field
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.alert import Alert
-from app.models.event import Event
-from app.models.incident import Incident
-from app.schemas.security import LogIngestRequest
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from analytics.anomaly import AnomalyDetector  # noqa: E402
+from analytics.graph import merge_attack_graph  # noqa: E402
+from app.models.alert import Alert  # noqa: E402
+from app.models.event import Event  # noqa: E402
+from app.models.incident import Incident  # noqa: E402
+from app.schemas.security import LogIngestRequest  # noqa: E402
+from detection.engine import DetectionEngine  # noqa: E402
 
 _SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3, "critical": 4}
-_IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 
-
-@dataclass
-class DetectionFinding:
-    engine: str
-    rule_id: str | None
-    severity: str
-    confidence: float
-    summary: str
-    event_type: str
-    anomaly_score: float | None = None
-    details: dict[str, Any] = field(default_factory=dict)
-
-
-_BASELINE_SIGNATURES: list[tuple[str, re.Pattern[str], str, float, str, str]] = [
-    (
-        "RULE_SSH_BRUTE_FORCE",
-        re.compile(r"failed password|authentication failure|invalid user", re.IGNORECASE),
-        "high",
-        0.85,
-        "failed_login",
-        "Suspicious authentication failure detected.",
-    ),
-    (
-        "RULE_SQL_INJECTION",
-        re.compile(r"(union\s+select|or\s+1\s*=\s*1|drop\s+table|'--)", re.IGNORECASE),
-        "critical",
-        0.93,
-        "sql_injection",
-        "Potential SQL injection payload detected.",
-    ),
-    (
-        "RULE_PRIV_ESC",
-        re.compile(r"(sudo:.*not in sudoers|privilege escalation|chmod\s+777|mimikatz)", re.IGNORECASE),
-        "critical",
-        0.90,
-        "privilege_escalation",
-        "Potential privilege escalation indicator detected.",
-    ),
-    (
-        "TRIE_ENCODED_CMD",
-        re.compile(r"(powershell.*-enc|base64\s+-d|/bin/bash\s+-i|nc\s+-e)", re.IGNORECASE),
-        "high",
-        0.88,
-        "suspicious_execution",
-        "Suspicious encoded or reverse-shell command pattern matched.",
-    ),
-    (
-        "RULE_PORT_SCAN",
-        re.compile(r"(port scan|nmap|syn flood|multiple dropped packets)", re.IGNORECASE),
-        "medium",
-        0.78,
-        "port_scan",
-        "Potential network reconnaissance or port scan detected.",
-    ),
-]
-
-
-def _extract_source_ip(payload: LogIngestRequest) -> str | None:
-    if payload.source_ip:
-        return payload.source_ip
-    match = _IP_PATTERN.search(payload.raw_message)
-    return match.group(0) if match else None
-
-
-def analyze_message(raw_message: str) -> list[DetectionFinding]:
-    """Run baseline signature checks against a raw log message."""
-    findings: list[DetectionFinding] = []
-    for rule_id, pattern, severity, confidence, event_type, summary in _BASELINE_SIGNATURES:
-        match = pattern.search(raw_message)
-        if match:
-            findings.append(
-                DetectionFinding(
-                    engine="trie" if rule_id.startswith("TRIE_") else "rule",
-                    rule_id=rule_id,
-                    severity=severity,
-                    confidence=confidence,
-                    summary=summary,
-                    event_type=event_type,
-                    details={"matched_text": match.group(0)},
-                )
-            )
-    return findings
+_detection_engine = DetectionEngine()
+_anomaly_detector = AnomalyDetector()
 
 
 def _max_severity(severities: list[str]) -> str:
@@ -113,101 +34,70 @@ def _max_severity(severities: list[str]) -> str:
     return max(severities, key=lambda sev: _SEVERITY_RANK.get(sev, 1))
 
 
-def _update_graph_data(
-    graph_data: dict[str, Any],
-    event: Event,
-    finding: DetectionFinding,
-) -> dict[str, Any]:
-    """Merge an event's source IP, host, and detection link into incident graph JSON."""
-    nodes: dict[str, dict[str, Any]] = {
-        str(n["id"]): dict(n) for n in graph_data.get("nodes", []) if isinstance(n, dict) and "id" in n
-    }
-    edges: list[dict[str, Any]] = [
-        dict(e) for e in graph_data.get("edges", []) if isinstance(e, dict)
-    ]
-
-    host_node_id = f"host:{event.host}"
-    nodes.setdefault(
-        host_node_id,
-        {"id": host_node_id, "label": event.host, "type": "host"},
-    )
-
-    if event.source_ip:
-        ip_node_id = f"ip:{event.source_ip}"
-        nodes.setdefault(
-            ip_node_id,
-            {"id": ip_node_id, "label": event.source_ip, "type": "source_ip"},
-        )
-        edges.append(
-            {
-                "source": ip_node_id,
-                "target": host_node_id,
-                "label": finding.event_type,
-                "rule_id": finding.rule_id,
-                "severity": finding.severity,
-                "event_id": str(event.id),
-            }
-        )
-    else:
-        alert_node_id = f"rule:{finding.rule_id or finding.engine}"
-        nodes.setdefault(
-            alert_node_id,
-            {"id": alert_node_id, "label": finding.rule_id or finding.engine, "type": "rule"},
-        )
-        edges.append(
-            {
-                "source": alert_node_id,
-                "target": host_node_id,
-                "label": finding.event_type,
-                "severity": finding.severity,
-                "event_id": str(event.id),
-            }
-        )
-
-    return {"nodes": list(nodes.values()), "edges": edges}
-
-
 def ingest_and_process_log(
     db: Session,
     payload: LogIngestRequest,
 ) -> tuple[Event, list[Alert], Incident | None]:
-    """Persist an event, run baseline detection, and create/update alerts and incidents."""
+    """Run M1 detection + M2 anomaly & graph analytics and persist Event, Alerts, Incident."""
     now = datetime.now(timezone.utc)
-    findings = analyze_message(payload.raw_message)
+    overrides: dict[str, Any] = {
+        "source_ip": payload.source_ip,
+        "dest_ip": payload.dest_ip,
+        "source_port": payload.source_port,
+        "dest_port": payload.dest_port,
+        "protocol": payload.protocol,
+        "username": payload.username,
+        "event_type": payload.event_type,
+        "action": payload.action,
+        "status": payload.status,
+        "severity": payload.severity,
+        "metadata": payload.metadata,
+    }
 
-    detected_event_type = payload.event_type or (
-        findings[0].event_type if findings else "general_log"
+    # Member 1: parse, normalize, evaluate regex rules + Trie patterns.
+    normalized, detections = _detection_engine.process_raw_log(
+        payload.raw_message,
+        source_type=payload.source_type,
+        host=payload.host,
+        overrides=overrides,
     )
-    detected_severity = payload.severity or _max_severity(
-        [f.severity for f in findings]
+
+    # Member 2: anomaly scoring.
+    anomaly_hit = _anomaly_detector.score_event(normalized)
+    if anomaly_hit["is_threat"]:
+        detections.append(anomaly_hit)
+
+    final_severity = payload.severity or _max_severity(
+        [str(normalized.get("severity") or "low")]
+        + [str(d.get("severity") or "low") for d in detections]
     )
 
     event = Event(
         timestamp=payload.timestamp or now,
         ingested_at=now,
-        source_type=payload.source_type,
-        host=payload.host,
-        source_ip=_extract_source_ip(payload),
-        dest_ip=payload.dest_ip,
-        source_port=payload.source_port,
-        dest_port=payload.dest_port,
-        protocol=payload.protocol,
-        username=payload.username,
-        event_type=detected_event_type,
-        action=payload.action,
-        status=payload.status,
-        severity=detected_severity,
-        raw_message=payload.raw_message,
-        event_metadata=payload.metadata,
+        source_type=str(normalized["source_type"]),
+        host=str(normalized["host"]),
+        source_ip=normalized.get("source_ip"),
+        dest_ip=normalized.get("dest_ip"),
+        source_port=normalized.get("source_port"),
+        dest_port=normalized.get("dest_port"),
+        protocol=normalized.get("protocol"),
+        username=normalized.get("username"),
+        event_type=str(normalized["event_type"]),
+        action=normalized.get("action"),
+        status=normalized.get("status"),
+        severity=final_severity,
+        raw_message=str(normalized["raw_message"]),
+        event_metadata=dict(normalized.get("metadata") or {}),
     )
     db.add(event)
-    db.flush()  # Populate event.id before creating linked alerts.
+    db.flush()
 
     alerts: list[Alert] = []
     incident: Incident | None = None
 
-    if findings:
-        incident_title = f"{detected_event_type.replace('_', ' ').title()} on {event.host}"
+    if detections:
+        incident_title = f"{event.event_type.replace('_', ' ').title()} on {event.host}"
         incident = db.scalar(
             select(Incident)
             .where(Incident.title == incident_title, Incident.status == "open")
@@ -216,29 +106,37 @@ def ingest_and_process_log(
         if incident is None:
             incident = Incident(
                 title=incident_title,
-                severity=detected_severity,
+                severity=final_severity,
                 status="open",
                 graph_data={"nodes": [], "edges": []},
             )
             db.add(incident)
             db.flush()
-        elif _SEVERITY_RANK.get(detected_severity, 1) > _SEVERITY_RANK.get(incident.severity, 1):
-            incident.severity = detected_severity
+        elif _SEVERITY_RANK.get(final_severity, 1) > _SEVERITY_RANK.get(incident.severity, 1):
+            incident.severity = final_severity
 
+        event_dict = {
+            "event_id": str(event.id),
+            "host": event.host,
+            "source_ip": event.source_ip,
+            "event_type": event.event_type,
+        }
         updated_graph = dict(incident.graph_data or {"nodes": [], "edges": []})
-        for finding in findings:
-            updated_graph = _update_graph_data(updated_graph, event, finding)
+
+        for det in detections:
+            det_with_event = {**det, "event_id": str(event.id)}
+            updated_graph = merge_attack_graph(updated_graph, event_dict, det_with_event)
             alert = Alert(
                 event_id=event.id,
                 incident_id=incident.id,
-                engine=finding.engine,
-                rule_id=finding.rule_id,
-                anomaly_score=finding.anomaly_score,
-                severity=finding.severity,
-                confidence=finding.confidence,
+                engine=str(det.get("engine") or "rule"),
+                rule_id=det.get("rule_id"),
+                anomaly_score=det.get("anomaly_score"),
+                severity=str(det.get("severity") or "medium"),
+                confidence=float(det.get("confidence") or 0.0),
                 status="open",
-                summary=finding.summary,
-                details=finding.details,
+                summary=str(det.get("summary") or ""),
+                details=dict(det.get("details") or {}),
             )
             db.add(alert)
             alerts.append(alert)
