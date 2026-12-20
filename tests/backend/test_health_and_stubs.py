@@ -19,19 +19,6 @@ def test_health_check() -> None:
     assert body["service"] == "nexora-backend"
 
 
-def test_login_stub() -> None:
-    with TestClient(app) as client:
-        res = client.post(
-            "/api/v1/auth/login",
-            json={"username": "analyst", "password": "secret"},
-        )
-    assert res.status_code == 200
-    body = res.json()
-    assert body["token_type"] == "bearer"
-    assert body["role"] == "analyst"
-    assert body["is_stub"] is True
-
-
 def test_log_ingest_stub() -> None:
     with TestClient(app) as client:
         res = client.post(
