@@ -6,13 +6,16 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_analyst_or_admin
 from app.database.session import get_db
+from app.models.alert import Alert
 from app.models.incident import Incident
 from app.models.user import User
 from app.schemas.security import (
+    IncidentExplainResponse,
     IncidentGraphResponse,
     IncidentResponse,
     IncidentUpdate,
 )
+from app.services.ai_explainer import generate_incident_explanation
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
@@ -107,3 +110,40 @@ def update_incident(
     db.commit()
     db.refresh(incident)
     return incident
+
+
+@router.post("/{incident_id}/explain", response_model=IncidentExplainResponse)
+def explain_incident(
+    incident_id: UUID,
+    _current_user: User = Depends(require_analyst_or_admin),
+    db: Session = Depends(get_db),
+) -> IncidentExplainResponse:
+    """Generate and persist an analyst explanation / incident report summary.
+
+    Uses an external LLM if `LLM_PROVIDER` and `LLM_API_KEY` are set in `.env`;
+    otherwise returns a deterministic local report so demos work offline.
+    """
+    incident = db.get(Incident, incident_id)
+    if incident is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Incident not found.",
+        )
+
+    alerts = list(
+        db.scalars(
+            select(Alert)
+            .where(Alert.incident_id == incident.id)
+            .order_by(Alert.created_at.asc())
+        ).all()
+    )
+    summary, source = generate_incident_explanation(incident, alerts)
+    incident.ai_summary = summary
+    db.commit()
+    db.refresh(incident)
+
+    return IncidentExplainResponse(
+        incident_id=incident.id,
+        ai_summary=summary,
+        source=source,  # type: ignore[arg-type]
+    )

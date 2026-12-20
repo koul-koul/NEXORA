@@ -115,6 +115,12 @@ class IncidentGraphResponse(BaseModel):
     edges: list[dict[str, Any]]
 
 
+class IncidentExplainResponse(BaseModel):
+    incident_id: UUID
+    ai_summary: str
+    source: Literal["llm", "local_fallback"]
+
+
 class LogIngestResponse(BaseModel):
     status: str = "accepted"
     event: EventResponse

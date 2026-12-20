@@ -1,49 +1,49 @@
 # NEXORA — API Contract (v1)
 
 Base URL (local dev): `http://127.0.0.1:8000/api/v1`  
-Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
+Interactive Swagger UI: `http://127.0.0.1:8000/docs`  
+Backend version: **`0.3.0`**
 
-> **Status:** Initial stubs & contracts phase (`feature/m3-stubs-and-contracts`). Auth and log ingestion routes currently return mock responses so Frontend (M4), Detection (M1), and Analytics (M2) can integrate early.
+> All endpoints except `GET /health`, `POST /auth/login`, and first-user `POST /auth/register` require a Bearer JWT header:  
+> `Authorization: Bearer <access_token>`
 
-## Endpoints
+---
 
-### 1. Health Check
-- **`GET /api/v1/health`**
-- Returns service health and version metadata.
-- **200 Response:**
-  ```json
-  {
-    "status": "ok",
-    "service": "nexora-backend",
-    "version": "0.1.0"
-  }
-  ```
+## Health
 
-### 2. Authentication (Stub)
-- **`POST /api/v1/auth/login`**
-- **Request Body:**
-  ```json
-  {
-    "username": "analyst",
-    "password": "string"
-  }
-  ```
-- **200 Response (mock):**
-  ```json
-  {
-    "access_token": "stub-jwt-token",
-    "token_type": "bearer",
-    "role": "analyst",
-    "username": "analyst",
-    "is_stub": true
-  }
-  ```
-- **Planned:** Real bcrypt/Argon2 password hashing, signed JWT issuance, token expiry, and RBAC (`admin`, `analyst`).
+### `GET /api/v1/health`
+Public health check. Returns `{ "status": "ok", "service": "nexora-backend", "version": "0.1.0" }`.
 
-### 3. Log Ingestion (Stub)
-- **`POST /api/v1/logs/ingest`**
-- Accepts a single raw/structured log entry or a batch payload.
-- **Request Body:**
+---
+
+## Authentication & RBAC
+
+### `POST /api/v1/auth/register`
+- **First user ever:** Public bootstrap — automatically assigned role `admin`.
+- **After first user:** Requires authenticated **`admin`**.
+- **Body:** `{ "username": "analyst1", "email": "analyst1@nexora.local", "password": "StrongPassword123!", "role": "analyst" }`
+- **201:** `UserResponse` (`id`, `username`, `email`, `role`, `is_active`, `created_at`).
+- **401 / 403 / 409:** Missing token, non-admin caller, or duplicate username/email.
+
+### `POST /api/v1/auth/login`
+- **Body:** `{ "username": "admin", "password": "StrongPassword123!" }`
+- **200:** `{ "access_token": "<jwt>", "token_type": "bearer", "username": "admin", "role": "admin" }`
+- **401:** Invalid credentials or inactive user.
+
+### `GET /api/v1/auth/me`
+- Requires valid JWT. Returns the current user's `UserResponse`.
+
+### `GET /api/v1/auth/users`
+- Requires **`admin`**. Returns `list[UserResponse]`.
+
+---
+
+## Log Ingestion & Pipeline
+
+### `POST /api/v1/logs/ingest`
+- Requires **`analyst`** or **`admin`**.
+- Persists the event, runs detection (`backend/app/services/pipeline.py`), creates `Alert` records, and groups threats into an open `Incident` with attack-graph `nodes` and `edges`.
+- **Body:**
   ```json
   {
     "source_type": "server",
@@ -52,21 +52,29 @@ Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
     "metadata": {}
   }
   ```
-- **202 Response (mock):**
-  ```json
-  {
-    "status": "accepted",
-    "event_id": "evt_...",
-    "message": "Log received by stub ingestion endpoint",
-    "is_stub": true
-  }
-  ```
-- **Planned:** Persist raw/normalized event in PostgreSQL, run Member 1 `detection/engine.py`, run Member 2 `analytics/` pipeline, generate alerts/incidents.
+- **202:** `{ "status": "accepted", "event": EventResponse, "alerts": AlertResponse[], "incident_id": "<uuid or null>" }`
 
-## Planned Endpoints (Next Phases)
-- `POST /api/v1/auth/register` (admin-only user creation)
-- `GET /api/v1/auth/me`
-- `GET /api/v1/events`
-- `GET /api/v1/alerts` & `PATCH /api/v1/alerts/{alert_id}`
-- `GET /api/v1/incidents` & `GET /api/v1/incidents/{incident_id}/graph`
-- `POST /api/v1/incidents/{incident_id}/explain` (optional LLM report assistance)
+---
+
+## Events
+
+- **`GET /api/v1/events`** — Query params: `severity`, `host`, `source_type`, `limit` (1–500), `offset`. Returns `list[EventResponse]`.
+- **`GET /api/v1/events/{event_id}`** — Returns `EventResponse` or `404`.
+
+---
+
+## Alerts
+
+- **`GET /api/v1/alerts`** — Query params: `severity`, `status`, `engine`, `limit`, `offset`. Returns `list[AlertResponse]`.
+- **`GET /api/v1/alerts/{alert_id}`** — Returns `AlertResponse` or `404`.
+- **`PATCH /api/v1/alerts/{alert_id}`** — Body: `{ "status": "open" | "investigating" | "resolved" | "false_positive" }`. Returns updated `AlertResponse`.
+
+---
+
+## Incidents, Attack Graph & AI Explanation
+
+- **`GET /api/v1/incidents`** — Query params: `severity`, `status`, `limit`, `offset`. Returns `list[IncidentResponse]`.
+- **`GET /api/v1/incidents/{incident_id}`** — Returns `IncidentResponse` or `404`.
+- **`GET /api/v1/incidents/{incident_id}/graph`** — Returns `{ "incident_id", "title", "severity", "nodes": [...], "edges": [...] }` for D3.js / Cytoscape.js.
+- **`PATCH /api/v1/incidents/{incident_id}`** — Body (any subset): `{ "status": "open" | "contained" | "resolved", "severity": "low" | "medium" | "high" | "critical", "assigned_to": "<user_uuid>" }`. Returns updated `IncidentResponse`.
+- **`POST /api/v1/incidents/{incident_id}/explain`** — Generates & saves `ai_summary` on the incident. Uses `LLM_PROVIDER` (`gemini` / `openai`) + `LLM_API_KEY` from `.env` when configured, or falls back to a deterministic offline summary (`source: "local_fallback"`).
