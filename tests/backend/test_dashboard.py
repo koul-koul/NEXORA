@@ -16,3 +16,17 @@ def test_dashboard_served() -> None:
     assert res.status_code == 200
     assert "NEXORA" in res.text
     assert "text/html" in res.headers["content-type"]
+
+
+def test_root_redirects_to_dashboard_and_docs_has_back_link() -> None:
+    with TestClient(app) as client:
+        root_res = client.get("/", follow_redirects=False)
+        assert root_res.status_code in (302, 307)
+        assert root_res.headers["location"] == "/dashboard"
+
+        schema_res = client.get("/openapi.json")
+        assert schema_res.status_code == 200
+        assert "/dashboard" in schema_res.json()["info"]["description"]
+
+        fav_res = client.get("/favicon.ico")
+        assert fav_res.status_code == 204

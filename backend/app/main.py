@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from app.api.v1 import alerts, auth, events, health, incidents, logs
 from app.database.config import get_settings
@@ -14,8 +14,11 @@ settings = get_settings()
 
 app = FastAPI(
     title="NEXORA Backend API",
-    description="AI-based cybersecurity defense system backend (Member 3).",
-    version="0.4.0",
+    description=(
+        "AI-based cybersecurity defense system backend.\n\n"
+        "**[← Back to NEXORA Dashboard](/dashboard)**"
+    ),
+    version="0.4.1",
 )
 
 allowed_origins = [
@@ -39,15 +42,27 @@ app.include_router(alerts.router, prefix=API_V1_PREFIX)
 app.include_router(incidents.router, prefix=API_V1_PREFIX)
 
 
-@app.get("/")
-def root() -> dict[str, str]:
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Redirect the root URL straight to the NEXORA SOC dashboard."""
+    return RedirectResponse(url="/dashboard")
+
+
+@app.get("/api/info")
+def api_info() -> dict[str, str]:
     return {
         "name": "NEXORA Backend API",
-        "version": "0.4.0",
+        "version": "0.4.1",
         "dashboard": "/dashboard",
         "docs": "/docs",
         "health": f"{API_V1_PREFIX}/health",
     }
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    """Avoid noisy 404 favicon logs in browser requests."""
+    return Response(status_code=204)
 
 
 @app.get("/dashboard", include_in_schema=False)
