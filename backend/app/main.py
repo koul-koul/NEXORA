@@ -1,15 +1,21 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api.v1 import alerts, auth, events, health, incidents, logs
 from app.database.config import get_settings
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DASHBOARD_FILE = REPO_ROOT / "frontend" / "dashboard.html"
 
 settings = get_settings()
 
 app = FastAPI(
     title="NEXORA Backend API",
     description="AI-based cybersecurity defense system backend (Member 3).",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 allowed_origins = [
@@ -37,7 +43,14 @@ app.include_router(incidents.router, prefix=API_V1_PREFIX)
 def root() -> dict[str, str]:
     return {
         "name": "NEXORA Backend API",
-        "version": "0.3.0",
+        "version": "0.4.0",
+        "dashboard": "/dashboard",
         "docs": "/docs",
         "health": f"{API_V1_PREFIX}/health",
     }
+
+
+@app.get("/dashboard", include_in_schema=False)
+def serve_dashboard() -> FileResponse:
+    """Serve the zero-install NEXORA cybersecurity defense dashboard."""
+    return FileResponse(DASHBOARD_FILE)
