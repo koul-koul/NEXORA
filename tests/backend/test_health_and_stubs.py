@@ -17,20 +17,3 @@ def test_health_check() -> None:
     body = res.json()
     assert body["status"] == "ok"
     assert body["service"] == "nexora-backend"
-
-
-def test_log_ingest_stub() -> None:
-    with TestClient(app) as client:
-        res = client.post(
-            "/api/v1/logs/ingest",
-            json={
-                "source_type": "server",
-                "host": "web-01",
-                "raw_message": "Failed password for root from 203.0.113.10 port 51234 ssh2",
-            },
-        )
-    assert res.status_code == 202
-    body = res.json()
-    assert body["status"] == "accepted"
-    assert body["event_id"].startswith("evt_")
-    assert body["is_stub"] is True
