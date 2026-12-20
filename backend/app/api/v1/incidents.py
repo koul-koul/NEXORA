@@ -17,7 +17,7 @@ from app.schemas.security import (
 )
 from app.services.ai_explainer import generate_incident_explanation
 
-router = APIRouter(prefix="/incidents", tags=["incidents"])
+router = APIRouter(prefix="/incidents", tags=["Incidents"])
 
 
 @router.get("", response_model=list[IncidentResponse])

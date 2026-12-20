@@ -7,7 +7,7 @@ from app.models.user import User
 from app.schemas.security import LogIngestRequest, LogIngestResponse
 from app.services.pipeline import ingest_and_process_log
 
-router = APIRouter(prefix="/logs", tags=["logs"])
+router = APIRouter(prefix="/logs", tags=["Log Ingestion"])
 
 
 @router.post(

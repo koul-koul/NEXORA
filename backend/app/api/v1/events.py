@@ -10,7 +10,7 @@ from app.models.event import Event
 from app.models.user import User
 from app.schemas.security import EventResponse
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter(prefix="/events", tags=["Events"])
 
 
 @router.get("", response_model=list[EventResponse])

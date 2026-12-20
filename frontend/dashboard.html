@@ -6,12 +6,13 @@
   <title>NEXORA — AI Cybersecurity Defense Console</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111a2e;
-      --panel-2: #16223a;
-      --border: #243556;
-      --text: #e6edf7;
-      --muted: #8ea3c3;
+      --bg: #070c18;
+      --panel: #0f182b;
+      --panel-2: #15223b;
+      --border: #263c61;
+      --border-soft: #1d2f4d;
+      --text: #f8fafc;
+      --muted: #9fb2ce;
       --accent: #38bdf8;
       --accent-dark: #0284c7;
       --low: #22c55e;
@@ -23,7 +24,7 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #101f3d 0%, var(--bg) 48%);
       color: var(--text);
       min-height: 100vh;
     }
@@ -31,85 +32,156 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 24px;
-      background: var(--panel);
+      padding: 16px 28px;
+      background: rgba(15, 24, 43, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .header-actions { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: var(--muted); }
-    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.18rem; letter-spacing: 0.04em; color: #fff; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 14px; font-size: 0.88rem; color: var(--muted); }
+    .nav-link {
+      padding: 7px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--accent); text-decoration: none; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover { border-color: var(--accent); background: #1a2d4e; }
+    main { max-width: 1320px; margin: 0 auto; padding: 26px 28px 50px; }
+    .stack { display: flex; flex-direction: column; gap: 22px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
     }
-    .card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
-    .auth-wrap { max-width: 440px; margin: 48px auto; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .auth-wrap { max-width: 450px; margin: 56px auto; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
     .tab {
-      flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--panel-2); color: var(--muted); cursor: pointer; font-weight: 600;
+      transition: all 0.15s ease;
     }
     .tab.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
     input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0d1527; color: var(--text); font-size: 0.9rem; font-family: inherit;
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0a1122; color: var(--text); font-size: 0.9rem; font-family: inherit;
     }
-    textarea { resize: vertical; min-height: 62px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.2); }
+    textarea { resize: vertical; min-height: 64px; }
     button {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
-      background: var(--accent-dark); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.86rem;
+      padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.35);
+      background: var(--accent-dark); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+      transition: all 0.15s ease;
     }
-    button:hover { background: var(--accent); color: #06101e; }
+    button:hover { background: var(--accent); color: #06101e; transform: translateY(-1px); }
     button.secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--panel-2); }
-    button.tiny { padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi .val { font-size: 1.9rem; font-weight: 700; margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: #1a2d4e; transform: translateY(-1px); }
+    button.tiny { padding: 6px 11px; font-size: 0.76rem; border-radius: 8px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .kpi {
+      background: linear-gradient(160deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+    }
+    .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    .kpi .val { font-size: 2.1rem; font-weight: 800; margin-top: 6px; color: #fff; }
+    .grid-ingest { display: grid; grid-template-columns: 170px 170px 1fr; gap: 16px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: start; }
+
+    /* Alert Summary Card */
+    .summary-banner {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: #e0f2fe;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .summary-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: center; }
+    .bar-row { display: grid; grid-template-columns: 74px 1fr 34px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 0.8rem; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-track { height: 10px; background: #0a1122; border-radius: 999px; border: 1px solid var(--border-soft); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stat-pill {
+      flex: 1; min-width: 110px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-pill span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .stat-pill strong { font-size: 1.15rem; color: #fff; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
     .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem;
-      font-weight: 700; text-transform: uppercase;
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.71rem;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em;
     }
-    .sev-low { background: rgba(34,197,94,0.16); color: #4ade80; }
-    .sev-medium { background: rgba(234,179,8,0.16); color: #facc15; }
-    .sev-high { background: rgba(249,115,22,0.18); color: #fb923c; }
-    .sev-critical { background: rgba(239,68,68,0.2); color: #f87171; }
-    .status-chip { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; }
+    .sev-low { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+    .sev-medium { background: rgba(234,179,8,0.16); color: #facc15; border: 1px solid rgba(250,204,21,0.35); }
+    .sev-high { background: rgba(249,115,22,0.18); color: #fb923c; border: 1px solid rgba(251,146,60,0.35); }
+    .sev-critical { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(248,113,113,0.4); }
+    .status-chip { background: var(--panel-2); color: #cbd5e1; border: 1px solid var(--border); padding: 3px 9px; border-radius: 8px; font-size: 0.72rem; font-weight: 600; }
+
+    /* Incidents & Attack Graph */
+    .incident-list { display: flex; flex-direction: column; gap: 10px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
     .incident-item {
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
-      cursor: pointer; background: var(--panel-2);
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+      cursor: pointer; background: var(--panel-2); transition: all 0.15s ease;
     }
-    .incident-item.selected { border-color: var(--accent); background: #1a2b4a; }
+    .incident-item:hover { border-color: var(--accent); }
+    .incident-item.selected { border-color: var(--accent); background: #192d50; box-shadow: 0 0 0 1px rgba(56,189,248,0.35); }
+    .graph-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
     .graph-box {
-      width: 100%; height: 240px; background: #0a1020; border: 1px solid var(--border);
-      border-radius: 10px; margin-top: 10px;
+      width: 100%; height: 290px; background: #070d1b; border: 1px solid var(--border);
+      border-radius: 14px; display: block;
     }
+    .graph-legend {
+      display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 0.76rem; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
     pre.report {
-      background: #0a1020; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-      white-space: pre-wrap; font-size: 0.82rem; color: #dbeafe; margin: 10px 0 0; line-height: 1.45;
+      background: #070d1b; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      white-space: pre-wrap; font-size: 0.83rem; color: #e0f2fe; margin: 12px 0 0; line-height: 1.5;
     }
-    .msg { font-size: 0.84rem; margin-top: 10px; min-height: 18px; }
+    .msg { font-size: 0.84rem; margin-top: 12px; min-height: 18px; }
     .msg.err { color: #f87171; }
     .msg.ok { color: #4ade80; }
     .hidden { display: none !important; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8rem; }
-    @media (max-width: 960px) {
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.79rem; }
+    .triage-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 1020px) {
       .kpis { grid-template-columns: repeat(2, 1fr); }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-ingest, .summary-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -120,8 +192,8 @@
       NEXORA <span style="font-weight:400;color:var(--muted);font-size:0.86rem;">Cybersecurity Defense Console</span>
     </div>
     <div class="header-actions">
-      <a href="/docs" style="color:var(--accent);text-decoration:none;">Swagger API Docs</a>
-      <span id="userBadge" class="hidden"></span>
+      <a href="/docs" class="nav-link">Swagger API Docs</a>
+      <span id="userBadge" class="status-chip hidden"></span>
       <button id="refreshBtn" class="secondary tiny hidden" onclick="loadAll()">Refresh</button>
       <button id="logoutBtn" class="secondary tiny hidden" onclick="logout()">Logout</button>
     </div>
@@ -130,9 +202,9 @@
   <main>
     <!-- Auth View -->
     <section id="authSection" class="auth-wrap card">
-      <h2 style="justify-content:center;font-size:1.2rem;margin-bottom:4px;">Sign In to NEXORA</h2>
-      <p style="text-align:center;color:var(--muted);font-size:0.84rem;margin:0 0 14px;">
-        First time here? Switch to <strong>Register</strong> to create the first admin account.
+      <h2 style="justify-content:center;font-size:1.25rem;border-bottom:none;padding-bottom:0;margin-bottom:6px;">Sign In to NEXORA</h2>
+      <p style="text-align:center;color:var(--muted);font-size:0.85rem;margin:0 0 18px;">
+        First time here? Switch to <strong>Register</strong> to create the first Admin account.
       </p>
       <div class="tabs">
         <button id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Login</button>
@@ -147,35 +219,56 @@
         </div>
         <label for="authPass">Password</label>
         <input id="authPass" type="password" required placeholder="Minimum 8 characters for register" />
-        <div style="margin-top:14px;">
-          <button id="authSubmit" type="submit" style="width:100%;">Login</button>
+        <div style="margin-top:18px;">
+          <button id="authSubmit" type="submit" style="width:100%;padding:11px;">Login</button>
         </div>
         <div id="authMsg" class="msg"></div>
       </form>
     </section>
 
     <!-- Dashboard View -->
-    <section id="appSection" class="hidden">
+    <section id="appSection" class="hidden stack">
+      <!-- KPI Row -->
       <div class="kpis">
         <div class="kpi"><div class="label">Total Events</div><div id="kpiEvents" class="val">0</div></div>
-        <div class="kpi"><div class="label">Open Alerts</div><div id="kpiAlerts" class="val">0</div></div>
+        <div class="kpi"><div class="label">Open Alerts</div><div id="kpiAlerts" class="val" style="color:#facc15;">0</div></div>
         <div class="kpi"><div class="label">High / Critical</div><div id="kpiSevere" class="val" style="color:#f87171;">0</div></div>
         <div class="kpi"><div class="label">Open Incidents</div><div id="kpiIncidents" class="val" style="color:var(--accent);">0</div></div>
       </div>
 
+      <!-- Alert Summary Card -->
+      <div class="card">
+        <h2>Alert Summary <span id="summaryUpdated" style="font-size:0.78rem;color:var(--muted);font-weight:500;">Live overview</span></h2>
+        <div id="summaryBanner" class="summary-banner">No alerts recorded yet. Send a test log below to see detection analytics and recommendations.</div>
+        <div class="summary-grid">
+          <div>
+            <div class="bar-row"><span style="color:#f87171;font-weight:700;">Critical</span><div class="bar-track"><div id="barCritical" class="bar-fill" style="width:0%;background:var(--critical);"></div></div><strong id="cntCritical">0</strong></div>
+            <div class="bar-row"><span style="color:#fb923c;font-weight:700;">High</span><div class="bar-track"><div id="barHigh" class="bar-fill" style="width:0%;background:var(--high);"></div></div><strong id="cntHigh">0</strong></div>
+            <div class="bar-row"><span style="color:#facc15;font-weight:700;">Medium</span><div class="bar-track"><div id="barMedium" class="bar-fill" style="width:0%;background:var(--medium);"></div></div><strong id="cntMedium">0</strong></div>
+            <div class="bar-row"><span style="color:#4ade80;font-weight:700;">Low</span><div class="bar-track"><div id="barLow" class="bar-fill" style="width:0%;background:var(--low);"></div></div><strong id="cntLow">0</strong></div>
+          </div>
+          <div class="pill-group">
+            <div class="stat-pill"><span>Rule Engine</span><strong id="engRule">0</strong></div>
+            <div class="stat-pill"><span>Trie Matcher</span><strong id="engTrie">0</strong></div>
+            <div class="stat-pill"><span>Anomaly ML</span><strong id="engAnomaly">0</strong></div>
+            <div class="stat-pill"><span>Resolved</span><strong id="statResolved" style="color:#4ade80;">0</strong></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Log Ingestion -->
       <div class="card">
-        <h2>Ingest Security Log <span style="font-size:0.76rem;color:var(--muted);font-weight:400;">Runs M1 Detection (Rules + Trie) → M2 Anomaly &amp; Graph → DB</span></h2>
-        <div class="grid-2" style="grid-template-columns: 160px 160px 1fr;">
+        <h2>Ingest Security Log <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Detection (Rules + Trie) → Analytics → Database</span></h2>
+        <div class="grid-ingest">
           <div>
             <label for="logSource">Source Type</label>
             <select id="logSource">
-              <option value="server">server</option>
-              <option value="firewall">firewall</option>
-              <option value="application">application</option>
-              <option value="auth">auth</option>
-              <option value="network">network</option>
-              <option value="endpoint">endpoint</option>
+              <option value="server">Server</option>
+              <option value="firewall">Firewall</option>
+              <option value="application">Application</option>
+              <option value="auth">Auth</option>
+              <option value="network">Network</option>
+              <option value="endpoint">Endpoint</option>
             </select>
           </div>
           <div>
@@ -187,22 +280,22 @@
             <textarea id="logMessage" placeholder="Failed password for root from 203.0.113.10 port 51234 ssh2"></textarea>
           </div>
         </div>
-        <div class="preset-row">
-          <button onclick="ingestLog()">Send Log</button>
-          <button class="secondary" onclick="usePreset('server','web-01','Failed password for root from 203.0.113.10 port 51234 ssh2')">Preset: SSH Brute Force</button>
-          <button class="secondary" onclick="usePreset('application','api-01','198.51.100.42 - - &quot;GET /users?id=1\' UNION SELECT password FROM users -- HTTP/1.1&quot; 403')">Preset: SQL Injection</button>
-          <button class="secondary" onclick="usePreset('endpoint','win-02','powershell -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA')">Preset: PowerShell Encoded</button>
-          <button class="secondary" onclick="usePreset('firewall','fw-01','DENY TCP SRC=192.0.2.77 DST=10.0.0.5:22 port scan detected')">Preset: Port Scan</button>
-          <button class="secondary" onclick="usePreset('server','db-01','sudo: intern : user NOT in sudoers ; COMMAND=/bin/cat /etc/shadow')">Preset: Privilege Escalation</button>
-          <button class="secondary" onclick="usePreset('application','app-01','Health check completed successfully')">Preset: Benign</button>
+        <div class="preset-grid">
+          <button onclick="ingestLog()">Send Custom Log</button>
+          <button class="secondary" onclick="usePreset('server','web-01','Failed password for root from 203.0.113.10 port 51234 ssh2')">SSH Brute Force</button>
+          <button class="secondary" onclick="usePreset('application','api-01','198.51.100.42 - - &quot;GET /users?id=1\' UNION SELECT password FROM users -- HTTP/1.1&quot; 403')">SQL Injection</button>
+          <button class="secondary" onclick="usePreset('endpoint','win-02','powershell -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA')">PowerShell Encoded</button>
+          <button class="secondary" onclick="usePreset('firewall','fw-01','DENY TCP SRC=192.0.2.77 DST=10.0.0.5:22 port scan detected')">Port Scan</button>
+          <button class="secondary" onclick="usePreset('server','db-01','sudo: intern : user NOT in sudoers ; COMMAND=/bin/cat /etc/shadow')">Privilege Escalation</button>
+          <button class="secondary" onclick="usePreset('application','app-01','Health check completed successfully')">Benign Log</button>
         </div>
         <div id="ingestMsg" class="msg"></div>
       </div>
 
+      <!-- Main Split: Alerts + Incidents & Detailed Attack Graph -->
       <div class="grid-2">
-        <!-- Alerts -->
         <div class="card">
-          <h2>Threat Alerts <span id="alertCount" style="font-size:0.78rem;color:var(--muted);"></span></h2>
+          <h2>Threat Alerts <span id="alertCount" style="font-size:0.78rem;color:var(--muted);font-weight:500;">0 total</span></h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -213,29 +306,37 @@
           </div>
         </div>
 
-        <!-- Incidents + Attack Graph + AI Report -->
         <div class="card">
-          <h2>Incidents &amp; Attack Graph</h2>
-          <div id="incidentsList"><p style="color:var(--muted);font-size:0.84rem;">No incidents yet. Send a suspicious log above.</p></div>
+          <h2>Incidents &amp; Attack Flow Graph</h2>
+          <div id="incidentsList" class="incident-list">
+            <p style="color:var(--muted);font-size:0.85rem;margin:0;">No incidents yet. Send a suspicious log above.</p>
+          </div>
           <div id="incidentDetail" class="hidden">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <div class="graph-actions">
               <button class="tiny" onclick="explainSelected()">Generate AI Report</button>
               <button class="tiny secondary" onclick="setIncidentStatus('contained')">Mark Contained</button>
               <button class="tiny secondary" onclick="setIncidentStatus('resolved')">Mark Resolved</button>
             </div>
-            <svg id="attackGraph" class="graph-box" viewBox="0 0 500 240"></svg>
+            <svg id="attackGraph" class="graph-box" viewBox="0 0 640 290"></svg>
+            <div class="graph-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#f87171;"></span>Attacker IP / Source</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#facc15;"></span>Detection Engine / Rule</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Target Host</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>Critical Flow</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#f97316;"></span>High Flow</span>
+            </div>
             <pre id="aiReport" class="report hidden"></pre>
           </div>
         </div>
       </div>
 
-      <!-- Events -->
+      <!-- Events Feed -->
       <div class="card">
         <h2>Recent Ingested Events</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>Severity</th><th>Host</th><th>Source IP</th><th>Type</th><th>Message</th></tr>
+              <tr><th>Severity</th><th>Host</th><th>Source IP</th><th>Event Type</th><th>Raw Message</th></tr>
             </thead>
             <tbody id="eventsBody"></tbody>
           </table>
@@ -250,6 +351,8 @@
     let token = sessionStorage.getItem("nexora_token") || "";
     let currentUser = null;
     let selectedIncidentId = null;
+    let cachedAlerts = [];
+    let cachedEvents = [];
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({
@@ -278,9 +381,7 @@
       const res = await fetch(API + path, Object.assign({}, opts, { headers }));
       let data = null;
       try { data = await res.json(); } catch (_) {}
-      if (!res.ok) {
-        throw new Error((data && data.detail) || `Request failed (${res.status})`);
-      }
+      if (!res.ok) throw new Error((data && data.detail) || `Request failed (${res.status})`);
       return data;
     }
 
@@ -289,7 +390,6 @@
       const username = document.getElementById("authUser").value.trim();
       const password = document.getElementById("authPass").value;
       const email = document.getElementById("authEmail").value.trim();
-
       try {
         if (authMode === "register") {
           await apiFetch("/auth/register", {
@@ -375,19 +475,13 @@
     }
 
     async function setAlertStatus(id, status) {
-      await apiFetch(`/alerts/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
+      await apiFetch(`/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
       await loadAll();
     }
 
     async function setIncidentStatus(status) {
       if (!selectedIncidentId) return;
-      await apiFetch(`/incidents/${selectedIncidentId}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
+      await apiFetch(`/incidents/${selectedIncidentId}`, { method: "PATCH", body: JSON.stringify({ status }) });
       await loadAll();
     }
 
@@ -409,55 +503,169 @@
       await loadIncidentsOnly();
     }
 
-    function renderGraph(nodes, edges) {
-      const svg = document.getElementById("attackGraph");
-      if (!nodes || nodes.length === 0) {
-        svg.innerHTML = `<text x="250" y="120" fill="#8ea3c3" text-anchor="middle" font-size="13">No graph nodes yet</text>`;
-        return;
-      }
-      const leftNodes = nodes.filter(n => n.type !== "host");
-      const rightNodes = nodes.filter(n => n.type === "host");
-      const pos = {};
-      leftNodes.forEach((n, i) => {
-        const y = ((i + 1) / (leftNodes.length + 1)) * 200 + 20;
-        pos[n.id] = { x: 120, y };
-      });
-      rightNodes.forEach((n, i) => {
-        const y = ((i + 1) / (rightNodes.length + 1)) * 200 + 20;
-        pos[n.id] = { x: 380, y };
+    function updateAlertSummary(alerts, incidents) {
+      const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+      const engines = { rule: 0, trie: 0, anomaly: 0 };
+      let openCount = 0, resolvedCount = 0;
+
+      alerts.forEach(a => {
+        if (counts[a.severity] !== undefined) counts[a.severity]++;
+        if (engines[a.engine] !== undefined) engines[a.engine]++;
+        if (a.status === "open") openCount++;
+        if (a.status === "resolved") resolvedCount++;
       });
 
-      let out = `<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/></marker></defs>`;
-      edges.forEach((e, idx) => {
-        const a = pos[e.source];
-        const b = pos[e.target];
-        if (!a || !b) return;
-        const midX = (a.x + b.x) / 2;
-        const midY = (a.y + b.y) / 2 - 8 - (idx % 3) * 12;
-        const color = e.severity === "critical" ? "#ef4444" : e.severity === "high" ? "#f97316" : "#38bdf8";
-        out += `<line x1="${a.x + 58}" y1="${a.y}" x2="${b.x - 58}" y2="${b.y}" stroke="${color}" stroke-width="2" marker-end="url(#arr)" opacity="0.85"/>`;
-        if (idx < 4) {
-          out += `<text x="${midX}" y="${midY}" fill="#cbd5e1" text-anchor="middle" font-size="10">${esc(e.label)}</text>`;
+      const total = alerts.length || 1;
+      ["critical", "high", "medium", "low"].forEach(sev => {
+        const cap = sev.charAt(0).toUpperCase() + sev.slice(1);
+        document.getElementById("cnt" + cap).textContent = counts[sev];
+        document.getElementById("bar" + cap).style.width = alerts.length ? `${Math.round((counts[sev] / total) * 100)}%` : "0%";
+      });
+      document.getElementById("engRule").textContent = engines.rule;
+      document.getElementById("engTrie").textContent = engines.trie;
+      document.getElementById("engAnomaly").textContent = engines.anomaly;
+      document.getElementById("statResolved").textContent = resolvedCount;
+
+      const banner = document.getElementById("summaryBanner");
+      if (!alerts.length) {
+        banner.textContent = "All clear — no threat alerts recorded yet. Ingest a log or click a preset above to test detection.";
+        return;
+      }
+      const openInc = incidents.filter(i => i.status === "open");
+      const topInc = openInc[0] || incidents[0];
+      const priorityText = counts.critical > 0
+        ? `${counts.critical} critical`
+        : counts.high > 0
+          ? `${counts.high} high`
+          : `${counts.medium} medium`;
+      banner.innerHTML =
+        `<strong>${alerts.length} total alert(s)</strong> (${openCount} open, ${resolvedCount} resolved) across ` +
+        `<strong>${incidents.length} incident(s)</strong>. Highest priority: <strong>${priorityText}</strong>.` +
+        (topInc ? ` Focus first on <strong>${esc(topInc.title)}</strong>.` : "");
+    }
+
+    function sevColor(sev) {
+      return sev === "critical" ? "#ef4444" : sev === "high" ? "#f97316" : sev === "medium" ? "#eab308" : "#38bdf8";
+    }
+
+    function renderDetailedAttackGraph(incident, incAlerts) {
+      const svg = document.getElementById("attackGraph");
+      if (!incident) {
+        svg.innerHTML = `<text x="320" y="145" fill="#9fb2ce" text-anchor="middle" font-size="13">Select an incident to inspect its attack flow.</text>`;
+        return;
+      }
+
+      const graph = incident.graph_data || { nodes: [], edges: [] };
+      const sourceNodes = (graph.nodes || []).filter(n => n.type === "source_ip");
+      const hostNodes = (graph.nodes || []).filter(n => n.type === "host");
+      if (!sourceNodes.length) {
+        sourceNodes.push({ id: "src:unknown", label: "External / Local", type: "source_ip" });
+      }
+      if (!hostNodes.length) {
+        hostNodes.push({ id: "host:target", label: incident.title.split(" on ").pop() || "Target", type: "host" });
+      }
+
+      // Group detections by engine + rule for clean middle stage nodes.
+      const detMap = new Map();
+      (incAlerts || []).forEach(a => {
+        const key = `${a.engine}:${a.rule_id || a.engine}`;
+        if (!detMap.has(key)) {
+          detMap.set(key, {
+            id: key,
+            engine: a.engine,
+            label: a.rule_id || a.engine.toUpperCase(),
+            severity: a.severity,
+            count: 0,
+          });
         }
+        detMap.get(key).count++;
       });
-      nodes.forEach(n => {
-        const p = pos[n.id];
-        if (!p) return;
-        const fill = n.type === "host" ? "#1e3a5f" : n.type === "source_ip" ? "#4c1d24" : "#3b2f13";
-        const stroke = n.type === "host" ? "#38bdf8" : n.type === "source_ip" ? "#f87171" : "#facc15";
-        out += `<rect x="${p.x - 56}" y="${p.y - 18}" width="112" height="36" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
-        out += `<text x="${p.x}" y="${p.y + 4}" fill="#e6edf7" text-anchor="middle" font-size="11" font-weight="600">${esc(String(n.label).slice(0, 16))}</text>`;
+      const detNodes = detMap.size
+        ? Array.from(detMap.values()).slice(0, 4)
+        : [{ id: "det:generic", engine: "rule", label: "Detection", severity: incident.severity, count: 1 }];
+
+      const leftX = 95, midX = 320, rightX = 545;
+      const yPos = (i, len) => ((i + 1) / (len + 1)) * 214 + 46;
+
+      let out = `
+        <defs>
+          <marker id="arr-critical" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/></marker>
+          <marker id="arr-high" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#f97316"/></marker>
+          <marker id="arr-medium" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#eab308"/></marker>
+          <marker id="arr-low" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/></marker>
+        </defs>
+        <text x="${leftX}" y="26" fill="#9fb2ce" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1">1. SOURCE</text>
+        <text x="${midX}" y="26" fill="#9fb2ce" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1">2. DETECTION LAYER</text>
+        <text x="${rightX}" y="26" fill="#9fb2ce" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1">3. TARGET HOST</text>
+      `;
+
+      // Curved flows: Source -> Detection -> Target Host
+      sourceNodes.forEach((s, si) => {
+        const sy = yPos(si, sourceNodes.length);
+        detNodes.forEach((d, di) => {
+          const dy = yPos(di, detNodes.length);
+          const col = sevColor(d.severity);
+          out += `<path d="M ${leftX + 70} ${sy} C ${leftX + 125} ${sy}, ${midX - 135} ${dy}, ${midX - 88} ${dy}" fill="none" stroke="${col}" stroke-width="2.2" opacity="0.85" marker-end="url(#arr-${d.severity in {critical:1,high:1,medium:1}?d.severity:'low'})"/>`;
+        });
       });
+      detNodes.forEach((d, di) => {
+        const dy = yPos(di, detNodes.length);
+        hostNodes.forEach((h, hi) => {
+          const hy = yPos(hi, hostNodes.length);
+          const col = sevColor(d.severity);
+          out += `<path d="M ${midX + 88} ${dy} C ${midX + 135} ${dy}, ${rightX - 125} ${hy}, ${rightX - 70} ${hy}" fill="none" stroke="${col}" stroke-width="2.2" opacity="0.85" marker-end="url(#arr-${d.severity in {critical:1,high:1,medium:1}?d.severity:'low'})"/>`;
+        });
+      });
+
+      // Left Nodes: Source IPs
+      sourceNodes.forEach((s, i) => {
+        const y = yPos(i, sourceNodes.length);
+        out += `
+          <g>
+            <title>Source: ${esc(s.label)}</title>
+            <rect x="${leftX - 70}" y="${y - 24}" width="140" height="48" rx="11" fill="#3b1620" stroke="#f87171" stroke-width="1.8"/>
+            <text x="${leftX}" y="${y - 5}" fill="#fca5a5" text-anchor="middle" font-size="9" font-weight="700">ATTACKER IP</text>
+            <text x="${leftX}" y="${y + 12}" fill="#ffffff" text-anchor="middle" font-size="11.5" font-weight="700">${esc(String(s.label).slice(0, 17))}</text>
+          </g>`;
+      });
+
+      // Middle Nodes: Detection Rules / Engines
+      detNodes.forEach((d, i) => {
+        const y = yPos(i, detNodes.length);
+        const col = sevColor(d.severity);
+        out += `
+          <g>
+            <title>${esc(d.label)} (${esc(d.engine)}) — ${d.count} hit(s)</title>
+            <rect x="${midX - 88}" y="${y - 24}" width="176" height="48" rx="11" fill="#2c2511" stroke="${col}" stroke-width="1.8"/>
+            <text x="${midX}" y="${y - 5}" fill="${col}" text-anchor="middle" font-size="9" font-weight="800">${esc(d.engine.toUpperCase())} • ${esc(d.severity.toUpperCase())} • ${d.count}x</text>
+            <text x="${midX}" y="${y + 12}" fill="#f8fafc" text-anchor="middle" font-size="10.5" font-weight="700">${esc(String(d.label).slice(0, 22))}</text>
+          </g>`;
+      });
+
+      // Right Nodes: Target Hosts
+      hostNodes.forEach((h, i) => {
+        const y = yPos(i, hostNodes.length);
+        out += `
+          <g>
+            <title>Target Host: ${esc(h.label)}</title>
+            <rect x="${rightX - 70}" y="${y - 24}" width="140" height="48" rx="11" fill="#102b4b" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="${rightX}" y="${y - 5}" fill="#7dd3fc" text-anchor="middle" font-size="9" font-weight="700">TARGET HOST</text>
+            <text x="${rightX}" y="${y + 12}" fill="#ffffff" text-anchor="middle" font-size="11.5" font-weight="700">${esc(String(h.label).slice(0, 17))}</text>
+          </g>`;
+      });
+
       svg.innerHTML = out;
     }
 
     async function loadIncidentsOnly() {
       const incidents = await apiFetch("/incidents?limit=50");
       document.getElementById("kpiIncidents").textContent = incidents.filter(i => i.status === "open").length;
+      updateAlertSummary(cachedAlerts, incidents);
+
       const listEl = document.getElementById("incidentsList");
       const detailEl = document.getElementById("incidentDetail");
       if (!incidents.length) {
-        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.84rem;">No incidents yet. Send a suspicious log above.</p>`;
+        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;margin:0;">No incidents yet. Send a suspicious log above.</p>`;
         detailEl.classList.add("hidden");
         return;
       }
@@ -466,18 +674,18 @@
       }
       listEl.innerHTML = incidents.map(i => `
         <div class="incident-item ${i.id === selectedIncidentId ? "selected" : ""}" onclick="selectIncident('${i.id}')">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:0.86rem;">${esc(i.title)}</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <strong style="font-size:0.88rem;color:#fff;">${esc(i.title)}</strong>
             <span class="badge sev-${esc(i.severity)}">${esc(i.severity)}</span>
           </div>
-          <div style="margin-top:4px;font-size:0.75rem;color:var(--muted);">Status: ${esc(i.status)}</div>
+          <div style="margin-top:5px;font-size:0.76rem;color:var(--muted);">Status: <strong style="color:#cbd5e1;">${esc(i.status)}</strong></div>
         </div>
       `).join("");
 
       detailEl.classList.remove("hidden");
       const selected = incidents.find(i => i.id === selectedIncidentId);
-      const graph = await apiFetch(`/incidents/${selectedIncidentId}/graph`);
-      renderGraph(graph.nodes, graph.edges);
+      const incAlerts = cachedAlerts.filter(a => a.incident_id === selectedIncidentId);
+      renderDetailedAttackGraph(selected, incAlerts);
 
       const reportEl = document.getElementById("aiReport");
       if (selected && selected.ai_summary) {
@@ -493,6 +701,9 @@
         apiFetch("/events?limit=50"),
         apiFetch("/alerts?limit=50"),
       ]);
+      cachedEvents = events;
+      cachedAlerts = alerts;
+
       document.getElementById("kpiEvents").textContent = events.length;
       document.getElementById("kpiAlerts").textContent = alerts.filter(a => a.status === "open").length;
       document.getElementById("kpiSevere").textContent = alerts.filter(a => a.severity === "high" || a.severity === "critical").length;
@@ -502,12 +713,14 @@
         ? alerts.map(a => `
             <tr>
               <td><span class="badge sev-${esc(a.severity)}">${esc(a.severity)}</span></td>
-              <td class="mono">${esc(a.engine)}${a.rule_id ? "<br>" + esc(a.rule_id) : ""}</td>
+              <td class="mono">${esc(a.engine)}${a.rule_id ? "<br><span style='color:var(--muted);'>" + esc(a.rule_id) + "</span>" : ""}</td>
               <td>${esc(a.summary)}</td>
               <td><span class="status-chip">${esc(a.status)}</span></td>
-              <td style="white-space:nowrap;">
-                <button class="tiny secondary" onclick="setAlertStatus('${a.id}','investigating')">Investigate</button>
-                <button class="tiny secondary" onclick="setAlertStatus('${a.id}','resolved')">Resolve</button>
+              <td>
+                <div class="triage-btns">
+                  <button class="tiny secondary" onclick="setAlertStatus('${a.id}','investigating')">Investigate</button>
+                  <button class="tiny secondary" onclick="setAlertStatus('${a.id}','resolved')">Resolve</button>
+                </div>
               </td>
             </tr>`).join("")
         : `<tr><td colspan="5" style="color:var(--muted);">No alerts yet.</td></tr>`;
