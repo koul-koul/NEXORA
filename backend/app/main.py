@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import health
+from app.api.v1 import auth, health, logs
 
 app = FastAPI(
     title="NEXORA Backend API",
@@ -27,6 +27,8 @@ app.add_middleware(
 
 API_V1_PREFIX = "/api/v1"
 app.include_router(health.router, prefix=API_V1_PREFIX)
+app.include_router(auth.router, prefix=API_V1_PREFIX)
+app.include_router(logs.router, prefix=API_V1_PREFIX)
 
 
 @app.get("/")
