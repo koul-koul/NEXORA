@@ -16,6 +16,7 @@ def test_dashboard_served() -> None:
     assert res.status_code == 200
     assert "NEXORA" in res.text
     assert "text/html" in res.headers["content-type"]
+    assert "formatApiError" in res.text
 
 
 def test_root_redirects_to_dashboard_and_docs_has_back_link() -> None:
