@@ -10,7 +10,7 @@ from app.models.alert import Alert
 from app.models.user import User
 from app.schemas.security import AlertResponse, AlertStatusUpdate
 
-router = APIRouter(prefix="/alerts", tags=["alerts"])
+router = APIRouter(prefix="/alerts", tags=["Alerts"])
 
 
 @router.get("", response_model=list[AlertResponse])

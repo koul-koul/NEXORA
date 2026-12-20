@@ -1,0 +1,275 @@
+/* NEXORA — Custom Dark Theme for Swagger UI (/docs) */
+:root {
+  --nx-bg: #080d1a;
+  --nx-panel: #10192d;
+  --nx-panel-2: #16233d;
+  --nx-border: #2a3f66;
+  --nx-text: #f1f5f9;
+  --nx-muted: #94a3b8;
+  --nx-accent: #38bdf8;
+  --nx-accent-2: #0284c7;
+}
+
+html, body {
+  background: var(--nx-bg) !important;
+  color: var(--nx-text) !important;
+  margin: 0 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+/* Custom NEXORA sticky top navigation bar */
+.nx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: rgba(16, 25, 45, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--nx-border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+.nx-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.04em;
+}
+.nx-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--nx-accent);
+  box-shadow: 0 0 12px var(--nx-accent);
+}
+.nx-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--nx-accent-2);
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  transition: all 0.15s ease;
+}
+.nx-back-btn:hover {
+  background: var(--nx-accent);
+  color: #06101e !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+}
+
+/* Swagger UI container & typography */
+.swagger-ui {
+  color: var(--nx-text) !important;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px 20px 60px;
+}
+.swagger-ui .topbar { display: none !important; }
+.swagger-ui .info {
+  margin: 12px 0 24px !important;
+  padding: 20px 24px !important;
+  background: var(--nx-panel) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+.swagger-ui .info .title {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+}
+.swagger-ui .info .title small {
+  background: var(--nx-accent-2) !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+}
+.swagger-ui .info p,
+.swagger-ui .info li,
+.swagger-ui .info .markdown {
+  color: #cbd5e1 !important;
+}
+.swagger-ui .info a { color: var(--nx-accent) !important; }
+
+/* Scheme / Authorize bar */
+.swagger-ui .scheme-container {
+  background: var(--nx-panel) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 14px !important;
+  padding: 14px 20px !important;
+  margin-bottom: 22px !important;
+  box-shadow: none !important;
+}
+
+/* Tag sections (Health, Authentication, Log Ingestion, etc.) */
+.swagger-ui .opblock-tag-section {
+  background: var(--nx-panel) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 14px !important;
+  margin-bottom: 18px !important;
+  padding: 4px 16px 8px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.swagger-ui .opblock-tag {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+  font-size: 1.2rem !important;
+  border-bottom: 1px solid rgba(42, 63, 102, 0.6) !important;
+  padding: 14px 6px !important;
+  margin: 0 !important;
+}
+.swagger-ui .opblock-tag:hover {
+  background: rgba(56, 189, 248, 0.06) !important;
+  border-radius: 10px;
+}
+.swagger-ui .opblock-tag small { color: var(--nx-muted) !important; }
+.swagger-ui .opblock-tag svg,
+.swagger-ui .expand-operation svg,
+.swagger-ui .opblock-control-arrow svg {
+  fill: var(--nx-accent) !important;
+}
+
+/* Individual endpoint cards */
+.swagger-ui .opblock {
+  border-radius: 12px !important;
+  border-width: 1px !important;
+  margin: 12px 0 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  overflow: hidden;
+}
+.swagger-ui .opblock.opblock-get {
+  background: rgba(14, 116, 144, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+}
+.swagger-ui .opblock.opblock-post {
+  background: rgba(21, 128, 61, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+}
+.swagger-ui .opblock.opblock-patch {
+  background: rgba(180, 83, 9, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.5) !important;
+}
+.swagger-ui .opblock.opblock-delete {
+  background: rgba(185, 28, 28, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+}
+.swagger-ui .opblock-summary-path,
+.swagger-ui .opblock-summary-path__deprecated {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+.swagger-ui .opblock-summary-description {
+  color: #cbd5e1 !important;
+}
+.swagger-ui .opblock-summary-method {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+}
+.swagger-ui .opblock-body {
+  background: #0c1426 !important;
+  border-top: 1px solid var(--nx-border) !important;
+}
+.swagger-ui .opblock-section-header {
+  background: var(--nx-panel-2) !important;
+  border-bottom: 1px solid var(--nx-border) !important;
+  box-shadow: none !important;
+}
+.swagger-ui .opblock-section-header h4,
+.swagger-ui .opblock-section-header label,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .parameter__name,
+.swagger-ui .parameter__type,
+.swagger-ui .response-col_status,
+.swagger-ui .response-col_description,
+.swagger-ui .responses-inner h4,
+.swagger-ui .responses-inner h5,
+.swagger-ui table thead tr th,
+.swagger-ui table thead tr td,
+.swagger-ui .tab li button.tablinks {
+  color: #e2e8f0 !important;
+}
+.swagger-ui .parameter__in { color: var(--nx-muted) !important; }
+
+/* Inputs, selects, code boxes */
+.swagger-ui input[type=text],
+.swagger-ui input[type=password],
+.swagger-ui input[type=search],
+.swagger-ui textarea,
+.swagger-ui select {
+  background: #0a1020 !important;
+  color: #f8fafc !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 8px !important;
+}
+.swagger-ui .microlight,
+.swagger-ui pre {
+  background: #060b16 !important;
+  color: #e0f2fe !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 10px !important;
+}
+
+/* Buttons */
+.swagger-ui .btn {
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+}
+.swagger-ui .btn.authorize {
+  color: #4ade80 !important;
+  border-color: #4ade80 !important;
+  background: rgba(34, 197, 94, 0.1) !important;
+}
+.swagger-ui .btn.authorize svg { fill: #4ade80 !important; }
+.swagger-ui .btn.execute {
+  background: var(--nx-accent-2) !important;
+  border-color: var(--nx-accent) !important;
+  color: #fff !important;
+}
+.swagger-ui .btn.try-out__btn {
+  color: var(--nx-accent) !important;
+  border-color: var(--nx-accent) !important;
+}
+
+/* Models panel */
+.swagger-ui section.models {
+  background: var(--nx-panel) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 14px !important;
+  padding: 6px 14px !important;
+}
+.swagger-ui section.models h4,
+.swagger-ui .model,
+.swagger-ui .model-title {
+  color: #f1f5f9 !important;
+}
+.swagger-ui section.models .model-container {
+  background: var(--nx-panel-2) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 10px !important;
+}
+
+/* Auth modal */
+.swagger-ui .dialog-ux .modal-ux {
+  background: var(--nx-panel) !important;
+  border: 1px solid var(--nx-border) !important;
+  border-radius: 14px !important;
+}
+.swagger-ui .dialog-ux .modal-ux-header,
+.swagger-ui .dialog-ux .modal-ux-content h4,
+.swagger-ui .dialog-ux .modal-ux-content p,
+.swagger-ui .dialog-ux .modal-ux-content label {
+  color: #f1f5f9 !important;
+  border-color: var(--nx-border) !important;
+}
+.swagger-ui .dialog-ux .close-modal svg { fill: #f1f5f9 !important; }

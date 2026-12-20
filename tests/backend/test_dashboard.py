@@ -30,3 +30,16 @@ def test_root_redirects_to_dashboard_and_docs_has_back_link() -> None:
 
         fav_res = client.get("/favicon.ico")
         assert fav_res.status_code == 204
+
+        docs_res = client.get("/docs")
+        assert docs_res.status_code == 200
+        assert "/static/swagger-dark.css" in docs_res.text
+        assert "Back to Dashboard" in docs_res.text
+
+        css_res = client.get("/static/swagger-dark.css")
+        assert css_res.status_code == 200
+
+        paths = schema_res.json()["paths"]
+        assert paths["/api/v1/health"]["get"]["tags"] == ["Health"]
+        assert paths["/api/v1/auth/login"]["post"]["tags"] == ["Authentication"]
+        assert paths["/api/v1/logs/ingest"]["post"]["tags"] == ["Log Ingestion"]
