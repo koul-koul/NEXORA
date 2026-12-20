@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.local/schemas/event_schema.json",
+  "title": "NormalizedSecurityEvent",
+  "description": "Shared contract for normalized security log events flowing between Detection (M1), Analytics (M2), Backend (M3), and Frontend (M4).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "source_type",
+    "host",
+    "event_type",
+    "severity",
+    "raw_message"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique identifier for the normalized event (UUID recommended)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp when the event occurred."
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp when NEXORA ingested the event."
+    },
+    "source_type": {
+      "type": "string",
+      "enum": ["server", "firewall", "application", "auth", "network", "endpoint", "sample", "other"],
+      "description": "Category of the log source."
+    },
+    "host": {
+      "type": "string",
+      "description": "Hostname or device identifier that produced the log."
+    },
+    "source_ip": {
+      "type": ["string", "null"],
+      "description": "Origin IP address (IPv4 or IPv6), if present."
+    },
+    "dest_ip": {
+      "type": ["string", "null"],
+      "description": "Destination IP address (IPv4 or IPv6), if present."
+    },
+    "source_port": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "dest_port": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "protocol": {
+      "type": ["string", "null"],
+      "description": "Transport or application protocol (e.g., TCP, UDP, HTTP, SSH)."
+    },
+    "username": {
+      "type": ["string", "null"],
+      "description": "User or service account associated with the event."
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Normalized event category (e.g., failed_login, port_scan, privilege_escalation, sql_injection)."
+    },
+    "action": {
+      "type": ["string", "null"],
+      "enum": ["allow", "deny", "block", "login", "logout", "execute", "modify", "alert", null]
+    },
+    "status": {
+      "type": ["string", "null"],
+      "enum": ["success", "failure", "unknown", null]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "raw_message": {
+      "type": "string",
+      "description": "Original unparsed log line or serialized payload."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional parser-extracted key/value fields.",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
