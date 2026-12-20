@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA — AI Cybersecurity Defense Console</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #16223a;
+      --border: #243556;
+      --text: #e6edf7;
+      --muted: #8ea3c3;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --low: #22c55e;
+      --medium: #eab308;
+      --high: #f97316;
+      --critical: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: var(--muted); }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .auth-wrap { max-width: 440px; margin: 48px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0d1527; color: var(--text); font-size: 0.9rem; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 62px; }
+    button {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+      background: var(--accent-dark); color: #fff; font-weight: 600; cursor: pointer; font-size: 0.86rem;
+    }
+    button:hover { background: var(--accent); color: #06101e; }
+    button.secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--panel-2); }
+    button.tiny { padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 1.9rem; font-weight: 700; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem;
+      font-weight: 700; text-transform: uppercase;
+    }
+    .sev-low { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .sev-medium { background: rgba(234,179,8,0.16); color: #facc15; }
+    .sev-high { background: rgba(249,115,22,0.18); color: #fb923c; }
+    .sev-critical { background: rgba(239,68,68,0.2); color: #f87171; }
+    .status-chip { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; }
+    .incident-item {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+      cursor: pointer; background: var(--panel-2);
+    }
+    .incident-item.selected { border-color: var(--accent); background: #1a2b4a; }
+    .graph-box {
+      width: 100%; height: 240px; background: #0a1020; border: 1px solid var(--border);
+      border-radius: 10px; margin-top: 10px;
+    }
+    pre.report {
+      background: #0a1020; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      white-space: pre-wrap; font-size: 0.82rem; color: #dbeafe; margin: 10px 0 0; line-height: 1.45;
+    }
+    .msg { font-size: 0.84rem; margin-top: 10px; min-height: 18px; }
+    .msg.err { color: #f87171; }
+    .msg.ok { color: #4ade80; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8rem; }
+    @media (max-width: 960px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      NEXORA <span style="font-weight:400;color:var(--muted);font-size:0.86rem;">Cybersecurity Defense Console</span>
+    </div>
+    <div class="header-actions">
+      <a href="/docs" style="color:var(--accent);text-decoration:none;">Swagger API Docs</a>
+      <span id="userBadge" class="hidden"></span>
+      <button id="refreshBtn" class="secondary tiny hidden" onclick="loadAll()">Refresh</button>
+      <button id="logoutBtn" class="secondary tiny hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Auth View -->
+    <section id="authSection" class="auth-wrap card">
+      <h2 style="justify-content:center;font-size:1.2rem;margin-bottom:4px;">Sign In to NEXORA</h2>
+      <p style="text-align:center;color:var(--muted);font-size:0.84rem;margin:0 0 14px;">
+        First time here? Switch to <strong>Register</strong> to create the first admin account.
+      </p>
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabRegister" class="tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <label for="authUser">Username</label>
+        <input id="authUser" required placeholder="admin" />
+        <div id="emailWrap" class="hidden">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" placeholder="admin@nexora.local" />
+        </div>
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" required placeholder="Minimum 8 characters for register" />
+        <div style="margin-top:14px;">
+          <button id="authSubmit" type="submit" style="width:100%;">Login</button>
+        </div>
+        <div id="authMsg" class="msg"></div>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="appSection" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><div class="label">Total Events</div><div id="kpiEvents" class="val">0</div></div>
+        <div class="kpi"><div class="label">Open Alerts</div><div id="kpiAlerts" class="val">0</div></div>
+        <div class="kpi"><div class="label">High / Critical</div><div id="kpiSevere" class="val" style="color:#f87171;">0</div></div>
+        <div class="kpi"><div class="label">Open Incidents</div><div id="kpiIncidents" class="val" style="color:var(--accent);">0</div></div>
+      </div>
+
+      <!-- Log Ingestion -->
+      <div class="card">
+        <h2>Ingest Security Log <span style="font-size:0.76rem;color:var(--muted);font-weight:400;">Runs M1 Detection (Rules + Trie) → M2 Anomaly &amp; Graph → DB</span></h2>
+        <div class="grid-2" style="grid-template-columns: 160px 160px 1fr;">
+          <div>
+            <label for="logSource">Source Type</label>
+            <select id="logSource">
+              <option value="server">server</option>
+              <option value="firewall">firewall</option>
+              <option value="application">application</option>
+              <option value="auth">auth</option>
+              <option value="network">network</option>
+              <option value="endpoint">endpoint</option>
+            </select>
+          </div>
+          <div>
+            <label for="logHost">Host</label>
+            <input id="logHost" value="web-01" />
+          </div>
+          <div>
+            <label for="logMessage">Raw Log Message</label>
+            <textarea id="logMessage" placeholder="Failed password for root from 203.0.113.10 port 51234 ssh2"></textarea>
+          </div>
+        </div>
+        <div class="preset-row">
+          <button onclick="ingestLog()">Send Log</button>
+          <button class="secondary" onclick="usePreset('server','web-01','Failed password for root from 203.0.113.10 port 51234 ssh2')">Preset: SSH Brute Force</button>
+          <button class="secondary" onclick="usePreset('application','api-01','198.51.100.42 - - &quot;GET /users?id=1\' UNION SELECT password FROM users -- HTTP/1.1&quot; 403')">Preset: SQL Injection</button>
+          <button class="secondary" onclick="usePreset('endpoint','win-02','powershell -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA')">Preset: PowerShell Encoded</button>
+          <button class="secondary" onclick="usePreset('firewall','fw-01','DENY TCP SRC=192.0.2.77 DST=10.0.0.5:22 port scan detected')">Preset: Port Scan</button>
+          <button class="secondary" onclick="usePreset('server','db-01','sudo: intern : user NOT in sudoers ; COMMAND=/bin/cat /etc/shadow')">Preset: Privilege Escalation</button>
+          <button class="secondary" onclick="usePreset('application','app-01','Health check completed successfully')">Preset: Benign</button>
+        </div>
+        <div id="ingestMsg" class="msg"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Alerts -->
+        <div class="card">
+          <h2>Threat Alerts <span id="alertCount" style="font-size:0.78rem;color:var(--muted);"></span></h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Severity</th><th>Engine / Rule</th><th>Summary</th><th>Status</th><th>Triage</th></tr>
+              </thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Incidents + Attack Graph + AI Report -->
+        <div class="card">
+          <h2>Incidents &amp; Attack Graph</h2>
+          <div id="incidentsList"><p style="color:var(--muted);font-size:0.84rem;">No incidents yet. Send a suspicious log above.</p></div>
+          <div id="incidentDetail" class="hidden">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="tiny" onclick="explainSelected()">Generate AI Report</button>
+              <button class="tiny secondary" onclick="setIncidentStatus('contained')">Mark Contained</button>
+              <button class="tiny secondary" onclick="setIncidentStatus('resolved')">Mark Resolved</button>
+            </div>
+            <svg id="attackGraph" class="graph-box" viewBox="0 0 500 240"></svg>
+            <pre id="aiReport" class="report hidden"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events -->
+      <div class="card">
+        <h2>Recent Ingested Events</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Severity</th><th>Host</th><th>Source IP</th><th>Type</th><th>Message</th></tr>
+            </thead>
+            <tbody id="eventsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API = "/api/v1";
+    let authMode = "login";
+    let token = sessionStorage.getItem("nexora_token") || "";
+    let currentUser = null;
+    let selectedIncidentId = null;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("emailWrap").classList.toggle("hidden", mode === "login");
+      document.getElementById("authSubmit").textContent = mode === "login" ? "Login" : "Create Account";
+      setMsg("authMsg", "", "");
+    }
+
+    function setMsg(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + (cls || "");
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch(API + path, Object.assign({}, opts, { headers }));
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok) {
+        throw new Error((data && data.detail) || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    async function handleAuth(ev) {
+      ev.preventDefault();
+      const username = document.getElementById("authUser").value.trim();
+      const password = document.getElementById("authPass").value;
+      const email = document.getElementById("authEmail").value.trim();
+
+      try {
+        if (authMode === "register") {
+          await apiFetch("/auth/register", {
+            method: "POST",
+            body: JSON.stringify({ username, email, password, role: "admin" }),
+          });
+          setMsg("authMsg", "Account created! Signing in...", "ok");
+        }
+        const loginData = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ username, password }),
+        });
+        token = loginData.access_token;
+        sessionStorage.setItem("nexora_token", token);
+        await enterApp();
+      } catch (err) {
+        setMsg("authMsg", err.message, "err");
+      }
+    }
+
+    async function enterApp() {
+      try {
+        currentUser = await apiFetch("/auth/me");
+      } catch (_) {
+        logout();
+        return;
+      }
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("refreshBtn").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      const badge = document.getElementById("userBadge");
+      badge.classList.remove("hidden");
+      badge.textContent = `${currentUser.username} (${currentUser.role})`;
+      await loadAll();
+    }
+
+    function logout() {
+      token = "";
+      currentUser = null;
+      selectedIncidentId = null;
+      sessionStorage.removeItem("nexora_token");
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("refreshBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+    }
+
+    function usePreset(src, host, msg) {
+      document.getElementById("logSource").value = src;
+      document.getElementById("logHost").value = host;
+      document.getElementById("logMessage").value = msg;
+      ingestLog();
+    }
+
+    async function ingestLog() {
+      const source_type = document.getElementById("logSource").value;
+      const host = document.getElementById("logHost").value.trim() || "web-01";
+      const raw_message = document.getElementById("logMessage").value.trim();
+      if (!raw_message) {
+        setMsg("ingestMsg", "Please enter a log message.", "err");
+        return;
+      }
+      try {
+        const res = await apiFetch("/logs/ingest", {
+          method: "POST",
+          body: JSON.stringify({ source_type, host, raw_message }),
+        });
+        const count = res.alerts.length;
+        setMsg(
+          "ingestMsg",
+          count > 0
+            ? `Ingested! ${count} alert(s) triggered on ${host}.`
+            : `Ingested benign event on ${host} (no threats detected).`,
+          "ok"
+        );
+        if (res.incident_id) selectedIncidentId = res.incident_id;
+        await loadAll();
+      } catch (err) {
+        setMsg("ingestMsg", err.message, "err");
+      }
+    }
+
+    async function setAlertStatus(id, status) {
+      await apiFetch(`/alerts/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      await loadAll();
+    }
+
+    async function setIncidentStatus(status) {
+      if (!selectedIncidentId) return;
+      await apiFetch(`/incidents/${selectedIncidentId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      await loadAll();
+    }
+
+    async function explainSelected() {
+      if (!selectedIncidentId) return;
+      const box = document.getElementById("aiReport");
+      box.classList.remove("hidden");
+      box.textContent = "Generating report...";
+      try {
+        const res = await apiFetch(`/incidents/${selectedIncidentId}/explain`, { method: "POST" });
+        box.textContent = `[source: ${res.source}]\n\n${res.ai_summary}`;
+      } catch (err) {
+        box.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function selectIncident(id) {
+      selectedIncidentId = id;
+      await loadIncidentsOnly();
+    }
+
+    function renderGraph(nodes, edges) {
+      const svg = document.getElementById("attackGraph");
+      if (!nodes || nodes.length === 0) {
+        svg.innerHTML = `<text x="250" y="120" fill="#8ea3c3" text-anchor="middle" font-size="13">No graph nodes yet</text>`;
+        return;
+      }
+      const leftNodes = nodes.filter(n => n.type !== "host");
+      const rightNodes = nodes.filter(n => n.type === "host");
+      const pos = {};
+      leftNodes.forEach((n, i) => {
+        const y = ((i + 1) / (leftNodes.length + 1)) * 200 + 20;
+        pos[n.id] = { x: 120, y };
+      });
+      rightNodes.forEach((n, i) => {
+        const y = ((i + 1) / (rightNodes.length + 1)) * 200 + 20;
+        pos[n.id] = { x: 380, y };
+      });
+
+      let out = `<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/></marker></defs>`;
+      edges.forEach((e, idx) => {
+        const a = pos[e.source];
+        const b = pos[e.target];
+        if (!a || !b) return;
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2 - 8 - (idx % 3) * 12;
+        const color = e.severity === "critical" ? "#ef4444" : e.severity === "high" ? "#f97316" : "#38bdf8";
+        out += `<line x1="${a.x + 58}" y1="${a.y}" x2="${b.x - 58}" y2="${b.y}" stroke="${color}" stroke-width="2" marker-end="url(#arr)" opacity="0.85"/>`;
+        if (idx < 4) {
+          out += `<text x="${midX}" y="${midY}" fill="#cbd5e1" text-anchor="middle" font-size="10">${esc(e.label)}</text>`;
+        }
+      });
+      nodes.forEach(n => {
+        const p = pos[n.id];
+        if (!p) return;
+        const fill = n.type === "host" ? "#1e3a5f" : n.type === "source_ip" ? "#4c1d24" : "#3b2f13";
+        const stroke = n.type === "host" ? "#38bdf8" : n.type === "source_ip" ? "#f87171" : "#facc15";
+        out += `<rect x="${p.x - 56}" y="${p.y - 18}" width="112" height="36" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        out += `<text x="${p.x}" y="${p.y + 4}" fill="#e6edf7" text-anchor="middle" font-size="11" font-weight="600">${esc(String(n.label).slice(0, 16))}</text>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    async function loadIncidentsOnly() {
+      const incidents = await apiFetch("/incidents?limit=50");
+      document.getElementById("kpiIncidents").textContent = incidents.filter(i => i.status === "open").length;
+      const listEl = document.getElementById("incidentsList");
+      const detailEl = document.getElementById("incidentDetail");
+      if (!incidents.length) {
+        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.84rem;">No incidents yet. Send a suspicious log above.</p>`;
+        detailEl.classList.add("hidden");
+        return;
+      }
+      if (!selectedIncidentId || !incidents.some(i => i.id === selectedIncidentId)) {
+        selectedIncidentId = incidents[0].id;
+      }
+      listEl.innerHTML = incidents.map(i => `
+        <div class="incident-item ${i.id === selectedIncidentId ? "selected" : ""}" onclick="selectIncident('${i.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:0.86rem;">${esc(i.title)}</strong>
+            <span class="badge sev-${esc(i.severity)}">${esc(i.severity)}</span>
+          </div>
+          <div style="margin-top:4px;font-size:0.75rem;color:var(--muted);">Status: ${esc(i.status)}</div>
+        </div>
+      `).join("");
+
+      detailEl.classList.remove("hidden");
+      const selected = incidents.find(i => i.id === selectedIncidentId);
+      const graph = await apiFetch(`/incidents/${selectedIncidentId}/graph`);
+      renderGraph(graph.nodes, graph.edges);
+
+      const reportEl = document.getElementById("aiReport");
+      if (selected && selected.ai_summary) {
+        reportEl.classList.remove("hidden");
+        reportEl.textContent = selected.ai_summary;
+      } else {
+        reportEl.classList.add("hidden");
+      }
+    }
+
+    async function loadAll() {
+      const [events, alerts] = await Promise.all([
+        apiFetch("/events?limit=50"),
+        apiFetch("/alerts?limit=50"),
+      ]);
+      document.getElementById("kpiEvents").textContent = events.length;
+      document.getElementById("kpiAlerts").textContent = alerts.filter(a => a.status === "open").length;
+      document.getElementById("kpiSevere").textContent = alerts.filter(a => a.severity === "high" || a.severity === "critical").length;
+      document.getElementById("alertCount").textContent = `${alerts.length} total`;
+
+      document.getElementById("alertsBody").innerHTML = alerts.length
+        ? alerts.map(a => `
+            <tr>
+              <td><span class="badge sev-${esc(a.severity)}">${esc(a.severity)}</span></td>
+              <td class="mono">${esc(a.engine)}${a.rule_id ? "<br>" + esc(a.rule_id) : ""}</td>
+              <td>${esc(a.summary)}</td>
+              <td><span class="status-chip">${esc(a.status)}</span></td>
+              <td style="white-space:nowrap;">
+                <button class="tiny secondary" onclick="setAlertStatus('${a.id}','investigating')">Investigate</button>
+                <button class="tiny secondary" onclick="setAlertStatus('${a.id}','resolved')">Resolve</button>
+              </td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No alerts yet.</td></tr>`;
+
+      document.getElementById("eventsBody").innerHTML = events.length
+        ? events.map(e => `
+            <tr>
+              <td><span class="badge sev-${esc(e.severity)}">${esc(e.severity)}</span></td>
+              <td class="mono">${esc(e.host)}</td>
+              <td class="mono">${esc(e.source_ip || "—")}</td>
+              <td class="mono">${esc(e.event_type)}</td>
+              <td style="max-width:460px;word-break:break-word;">${esc(e.raw_message)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No events ingested yet.</td></tr>`;
+
+      await loadIncidentsOnly();
+    }
+
+    if (token) enterApp();
+  </script>
+</body>
+</html>
