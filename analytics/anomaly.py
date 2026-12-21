@@ -1,4 +1,9 @@
-"""Anomaly detection using scikit-learn Isolation Forest (with pure-Python fallback)."""
+"""Anomaly detection: pure-Python heuristic scorer by default.
+
+If scikit-learn is installed separately and the detector is trained via
+``fit()``, an Isolation Forest model is used instead. scikit-learn is an
+optional dependency and is not in ``backend/requirements.txt``.
+"""
 
 from __future__ import annotations
 

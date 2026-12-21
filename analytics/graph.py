@@ -1,4 +1,9 @@
-"""Attack-graph builder (uses NetworkX when installed, pure-Python dict fallback otherwise)."""
+"""Attack-graph builder (pure-Python dicts by default).
+
+If NetworkX is installed separately it is used to assemble the graph;
+NetworkX is an optional dependency and is not in
+``backend/requirements.txt``.
+"""
 
 from __future__ import annotations
 
@@ -17,7 +22,7 @@ def build_attack_graph(
     events: list[dict[str, Any]],
     detections: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Generate attack-graph JSON `{ 'nodes': [...], 'edges': [...] }` for D3/Cytoscape."""
+    """Generate attack-graph JSON `{ 'nodes': [...], 'edges': [...] }` for visualization clients."""
     events_by_id = {str(e.get("event_id")): e for e in events if e.get("event_id")}
 
     nodes: dict[str, dict[str, Any]] = {}

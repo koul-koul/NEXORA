@@ -62,7 +62,7 @@ def get_incident_graph(
     _current_user: User = Depends(require_analyst_or_admin),
     db: Session = Depends(get_db),
 ) -> IncidentGraphResponse:
-    """Return attack-graph nodes and edges for visualization (D3.js / Cytoscape.js)."""
+    """Return attack-graph nodes and edges as JSON for visualization clients."""
     incident = db.get(Incident, incident_id)
     if incident is None:
         raise HTTPException(

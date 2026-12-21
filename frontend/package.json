@@ -2,5 +2,5 @@
   "name": "nexora-frontend",
   "version": "0.1.0",
   "private": true,
-  "description": "Placeholder package.json for Member 4 (React + Tailwind CSS dashboard)."
+  "description": "Placeholder for a future React + Tailwind CSS dashboard. The shipped dashboard is the zero-install frontend/dashboard.html served by FastAPI at /dashboard."
 }

@@ -15,6 +15,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from analytics.anomaly import AnomalyDetector  # noqa: E402
+from analytics.correlation import correlate_alerts  # noqa: E402
 from analytics.graph import merge_attack_graph  # noqa: E402
 from app.models.alert import Alert  # noqa: E402
 from app.models.event import Event  # noqa: E402
@@ -96,8 +97,28 @@ def ingest_and_process_log(
     alerts: list[Alert] = []
     incident: Incident | None = None
 
-    if detections:
-        incident_title = f"{event.event_type.replace('_', ' ').title()} on {event.host}"
+    # Member 2: correlate threat detections into an incident cluster. Events
+    # from the same source IP + host reuse one open incident; a different
+    # source IP starts a separate incident instead of being merged blindly.
+    clusters = correlate_alerts(
+        [
+            (
+                {
+                    "event_id": str(event.id),
+                    "host": event.host,
+                    "source_ip": event.source_ip,
+                    "event_type": event.event_type,
+                },
+                detections,
+            )
+        ]
+    )
+
+    if clusters:
+        cluster = clusters[0]
+        incident_title = str(cluster["title"])
+        if cluster.get("source_ip"):
+            incident_title = f"{incident_title} from {cluster['source_ip']}"
         incident = db.scalar(
             select(Incident)
             .where(Incident.title == incident_title, Incident.status == "open")

@@ -75,6 +75,6 @@ Public health check. Returns `{ "status": "ok", "service": "nexora-backend", "ve
 
 - **`GET /api/v1/incidents`** — Query params: `severity`, `status`, `limit`, `offset`. Returns `list[IncidentResponse]`.
 - **`GET /api/v1/incidents/{incident_id}`** — Returns `IncidentResponse` or `404`.
-- **`GET /api/v1/incidents/{incident_id}/graph`** — Returns `{ "incident_id", "title", "severity", "nodes": [...], "edges": [...] }` for D3.js / Cytoscape.js.
+- **`GET /api/v1/incidents/{incident_id}/graph`** — Returns `{ "incident_id", "title", "severity", "nodes": [...], "edges": [...] }` as JSON for visualization clients.
 - **`PATCH /api/v1/incidents/{incident_id}`** — Body (any subset): `{ "status": "open" | "contained" | "resolved", "severity": "low" | "medium" | "high" | "critical", "assigned_to": "<user_uuid>" }`. Returns updated `IncidentResponse`.
 - **`POST /api/v1/incidents/{incident_id}/explain`** — Generates & saves `ai_summary` on the incident. Uses `LLM_PROVIDER` (`gemini` / `openai`) + `LLM_API_KEY` from `.env` when configured, or falls back to a deterministic offline summary (`source: "local_fallback"`).

@@ -41,7 +41,7 @@
     },
     "anomaly_score": {
       "type": ["number", "null"],
-      "description": "Raw or normalized score from Isolation Forest."
+      "description": "Normalized anomaly risk score in [0, 1] from the anomaly detector (pure-Python heuristic by default; Isolation Forest only if scikit-learn is installed and trained)."
     },
     "severity": {
       "type": "string",

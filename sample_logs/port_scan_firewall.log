@@ -1,0 +1,3 @@
+DENY TCP 203.0.113.77:44444 -> 192.0.2.10:22
+DENY TCP 203.0.113.77:44445 -> 192.0.2.10:3389
+port scan detected from 203.0.113.77 against edge-01 multiple dropped packets
