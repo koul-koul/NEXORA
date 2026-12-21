@@ -145,9 +145,12 @@ python -m pytest tests -q
 ```
 
 15 tests cover detection, analytics/correlation, auth/RBAC, core APIs,
-database models, AI explanation fallback and the dashboard. CI runs the
-same suite on pushes and pull requests to `develop`
-(`.github/workflows/ci.yml`).
+database models, AI explanation fallback and the dashboard.
+
+> _TODO (repo owner): add the GitHub Actions workflow in
+> `.github/workflows/ci.yml` (pytest on push/PR to `develop`). It could not
+> be committed by the automation app, which lacks the `workflows`
+> permission; the ready-to-paste YAML is in the showcase-polish PR._
 
 ## Team & roles
 
